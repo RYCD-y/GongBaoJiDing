@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/UserCode/BSP/usart.c" charset="GBK" />
+    <file url="file://$PROJECT_DIR$/UserCode/BSP/usart.h" charset="GBK" />
+    <file url="file://$PROJECT_DIR$/UserCode/SRV/Emm_V5.c" charset="GBK" />
+    <file url="file://$PROJECT_DIR$/UserCode/SRV/Emm_V5.h" charset="GBK" />
+  </component>
+</project>

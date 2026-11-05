@@ -22,14 +22,18 @@
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
-#include "APP/app.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "APP/app.h"
 #include "bsp_buzzer.h"
+#include "bsp_emm_v5.h"
 #include "bsp_key.h"
 #include "bsp_led.h"
+#include "CAN_Driver.h"
+#include "srv_gripper.h"
 #include "tim.h"
+#include "vofa.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -58,17 +62,16 @@ osThreadId defaultTaskHandle;
 
 /* USER CODE END FunctionPrototypes */
 
-void StartDefaultTask(void const *argument);
+void StartDefaultTask(void const * argument);
 
 extern void MX_USB_DEVICE_Init(void);
-
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
 /* GetIdleTaskMemory prototype (linked to static allocation support) */
-void vApplicationGetIdleTaskMemory(StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskStackBuffer, uint32_t *pulIdleTaskStackSize);
+void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskStackBuffer, uint32_t *pulIdleTaskStackSize );
 
 /* GetTimerTaskMemory prototype (linked to static allocation support) */
-void vApplicationGetTimerTaskMemory(StaticTask_t **ppxTimerTaskTCBBuffer, StackType_t **ppxTimerTaskStackBuffer, uint32_t *pulTimerTaskStackSize);
+void vApplicationGetTimerTaskMemory( StaticTask_t **ppxTimerTaskTCBBuffer, StackType_t **ppxTimerTaskStackBuffer, uint32_t *pulTimerTaskStackSize );
 
 /* USER CODE BEGIN GET_IDLE_TASK_MEMORY */
 static StaticTask_t xIdleTaskTCBBuffer;
@@ -103,34 +106,33 @@ void vApplicationGetTimerTaskMemory(StaticTask_t **ppxTimerTaskTCBBuffer, StackT
   * @param  None
   * @retval None
   */
-void MX_FREERTOS_Init(void)
-{
-        /* USER CODE BEGIN Init */
+void MX_FREERTOS_Init(void) {
+  /* USER CODE BEGIN Init */
 
-        /* USER CODE END Init */
+  /* USER CODE END Init */
 
-        /* USER CODE BEGIN RTOS_MUTEX */
+  /* USER CODE BEGIN RTOS_MUTEX */
         /* add mutexes, ... */
-        /* USER CODE END RTOS_MUTEX */
+  /* USER CODE END RTOS_MUTEX */
 
-        /* USER CODE BEGIN RTOS_SEMAPHORES */
+  /* USER CODE BEGIN RTOS_SEMAPHORES */
         /* add semaphores, ... */
-        /* USER CODE END RTOS_SEMAPHORES */
+  /* USER CODE END RTOS_SEMAPHORES */
 
-        /* USER CODE BEGIN RTOS_TIMERS */
+  /* USER CODE BEGIN RTOS_TIMERS */
         /* start timers, add new ones, ... */
-        /* USER CODE END RTOS_TIMERS */
+  /* USER CODE END RTOS_TIMERS */
 
-        /* USER CODE BEGIN RTOS_QUEUES */
+  /* USER CODE BEGIN RTOS_QUEUES */
         /* add queues, ... */
-        /* USER CODE END RTOS_QUEUES */
+  /* USER CODE END RTOS_QUEUES */
 
-        /* Create the thread(s) */
-        /* definition and creation of defaultTask */
-        osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 128);
-        defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
+  /* Create the thread(s) */
+  /* definition and creation of defaultTask */
+  osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 128);
+  defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
-        /* USER CODE BEGIN RTOS_THREADS */
+  /* USER CODE BEGIN RTOS_THREADS */
         /* add threads, ... */
         /* 按键/灯/蜂鸣器外设初始化(端口作为入参) */
         Key_Init(Key_GPIO_Port, Key_Pin, GPIO_PIN_RESET);
@@ -141,9 +143,22 @@ void MX_FREERTOS_Init(void)
         xTaskCreate(LED_Task, "LED", 128, NULL, 2, NULL);
         xTaskCreate(Buzzer_Task, "BUZZER", 256, NULL, 3, NULL);
 
+        VOFA_Ctor(&huart6);
+        VOFA_Init();
+
+        Gripper_Init();
+        // 绑定 USART1(115200 8N1, PB7=RX / PA9=TX)并启动 Emm_V5 接收
+        Emm_V5_Init(&huart1);
+
+        // 启动 CAN1 / CAN2(波特率由 CubeMX 配, 过滤器与中断在 CAN_Driver 里)
+        CAN_Init();
+
 
         xTaskCreate(App_Task, "APP", 512, NULL, 5, NULL);
-        /* USER CODE END RTOS_THREADS */
+        Buzzer_SetSoundEffect(Buzzer_SoundEffect_SystemStart);
+
+  /* USER CODE END RTOS_THREADS */
+
 }
 
 /* USER CODE BEGIN Header_StartDefaultTask */
@@ -153,17 +168,17 @@ void MX_FREERTOS_Init(void)
   * @retval None
   */
 /* USER CODE END Header_StartDefaultTask */
-void StartDefaultTask(void const *argument)
+void StartDefaultTask(void const * argument)
 {
-        /* init code for USB_DEVICE */
-        MX_USB_DEVICE_Init();
-        /* USER CODE BEGIN StartDefaultTask */
+  /* init code for USB_DEVICE */
+  MX_USB_DEVICE_Init();
+  /* USER CODE BEGIN StartDefaultTask */
         /* Infinite loop */
         for (;;)
         {
                 osDelay(HAL_MAX_DELAY);
         }
-        /* USER CODE END StartDefaultTask */
+  /* USER CODE END StartDefaultTask */
 }
 
 /* Private application code --------------------------------------------------*/

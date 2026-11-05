@@ -206,15 +206,15 @@ void PID_Init(
  */
 void PID_Reset(PID_t *pid)
 {
-        pid->ITerm        = 0;
-        pid->Last_ITerm   = 0;
-        pid->Iout         = 0;
+        pid->ITerm      = 0;
+        pid->Last_ITerm = 0;
+        pid->Iout       = 0;
 
-        pid->Pout         = 0;
-        pid->Dout         = 0;
-        pid->Last_Dout    = 0;
-        pid->Output       = 0;
-        pid->Last_Output  = 0;
+        pid->Pout        = 0;
+        pid->Dout        = 0;
+        pid->Last_Dout   = 0;
+        pid->Output      = 0;
+        pid->Last_Output = 0;
 
         pid->Err          = 0;
         pid->Last_Err     = 0;
