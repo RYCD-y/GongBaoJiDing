@@ -11,6 +11,11 @@
 /* 单帧最大长度 / DMA 接收缓冲深度 */
 #define FIFO_SIZE 128
 
+/* ZDT 驱动器命令间隔(ms): 每条命令之间必须留出处理时间, 否则会被丢弃 */
+#ifndef EMM_V5_CMD_GAP_MS
+#define EMM_V5_CMD_GAP_MS 5
+#endif
+
 /* 保留给上层轮询的最近一帧快照(bsp_uart_read 内部同步更新) */
 extern __IO bool    rxFrameFlag;
 extern __IO uint8_t rxCmd[FIFO_SIZE];

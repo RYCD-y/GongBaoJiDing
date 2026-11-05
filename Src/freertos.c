@@ -135,6 +135,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_THREADS */
         /* add threads, ... */
         /* 按键/灯/蜂鸣器外设初始化(端口作为入参) */
+        DWT_Init(168);
         Key_Init(Key_GPIO_Port, Key_Pin, GPIO_PIN_RESET);
         LED_Init(&htim5, TIM_CHANNEL_3, TIM_CHANNEL_2, TIM_CHANNEL_1);
         Buzzer_Init(&htim4, TIM_CHANNEL_3);
@@ -145,13 +146,6 @@ void MX_FREERTOS_Init(void) {
 
         VOFA_Ctor(&huart6);
         VOFA_Init();
-
-        Gripper_Init();
-        // 绑定 USART1(115200 8N1, PB7=RX / PA9=TX)并启动 Emm_V5 接收
-        Emm_V5_Init(&huart1);
-
-        // 启动 CAN1 / CAN2(波特率由 CubeMX 配, 过滤器与中断在 CAN_Driver 里)
-        CAN_Init();
 
 
         xTaskCreate(App_Task, "APP", 512, NULL, 5, NULL);

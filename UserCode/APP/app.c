@@ -4,26 +4,70 @@
 
 #include "app.h"
 
+#include <math.h>
+
+#include "bsp_buzzer.h"
 #include "../BSP/motor/bsp_emm_v5.h"
 #include "bsp_servo.h"
+#include "can.h"
 #include "CAN_Driver.h"
 #include "controller.h"
+#include "Motor_DJI_Driver.h"
+#include "srv_gantry.h"
+#include "srv_lifting.h"
 #include "usart.h"
+#include "vofa.h"
 #include "SRV/srv_gripper.h"
 
 PID_t pid_lifting_speed = {};
 PID_t pid_lifting_angle = {};
 
+static void grab()
+{
+        Gripper_Release();
+        vTaskDelay(500);
+
+        lifting_down();
+
+        Gripper_Grip();
+        vTaskDelay(1000);
+
+        lifting_up();
+}
+
+/* 龙门画圆 demo: 圆心 (R, R), 半径 10mm, 36 段近似 */
+static void Gantry_CircleDemo(void)
+{
+        const float radius = 2.0f;
+        const float center = radius + 1.0f;
+        const int   seg    = 36;
+        const float pi     = 3.14159265f;
+
+        for (int k = 0; k <= seg; k++)
+        {
+                float th = 2.0f * pi * (float) k / (float) seg;
+
+                Gantry_MoveTo(center + radius * cosf(th),
+                              center + radius * sinf(th),
+                              GANTRY_MOVE_VEL, GANTRY_MOVE_ACC);
+                Gantry_WaitIdle(GANTRY_MOVE_WAIT);
+        }
+
+        /* 画完回原点 */
+        Gantry_MoveTo(1.0f, 1.0f, GANTRY_MOVE_VEL, GANTRY_MOVE_ACC);
+        Gantry_WaitIdle(GANTRY_MOVE_WAIT);
+}
+
 void App_Task(void *p)
 {
-        static float speed_max  = 1000;
-        static float torque_max = 1000;
+        static float speed_max  = 120000;
+        static float torque_max = 12000;
         int          i          = 0, j = 0;
         PID_Init(
                  &pid_lifting_speed,
                  torque_max, torque_max * 0.5f,
                  3,
-                 0.04f, 0.005f, 0,
+                 15.0f, 0.0f, 0,
                  0, 0,
                  0.0f, 0,
                  0,
@@ -34,35 +78,56 @@ void App_Task(void *p)
                  &pid_lifting_angle,
                  speed_max, speed_max * 0.5f,
                  0,
-                 7.0f, 0, 0.6,
+                 7.0f, 0, 0.6f,
                  0, 0,
                  0.02f, 0,
                  0,
                  Integral_Limit | OutputFilter
                 );
 
+        Gripper_Init();
+        // 绑定 USART1(115200 8N1, PB7=RX / PA9=TX)并启动 Emm_V5 接收
+        Emm_V5_Init(&huart1);
 
-        // 碰撞校准示例: 上电执行一次. 调试时可在此处打断点看返回值
-        // (0 成功 / 1 超时 / 2 堵转 / 3 应答异常)
-        // uint8_t calib_result = Collision_Calibrate(CALIB_ADDR);
-        // (void) calib_result;
+        // 启动 CAN1 / CAN2(波特率由 CubeMX 配, 过滤器与中断在 CAN_Driver 里)
+        CAN_Init();
 
+        vTaskDelay(3000);
+
+
+        // 龙门平台: 探测两台 ZDT -> 开机碰撞回零 -> 画一个圆
+        if (Gantry_Init() == 0)
+        {
+                if (Gantry_Home() == 0)
+                {
+                        Buzzer_SetSoundEffect(Buzzer_SoundEffect_SuperCap_ON);
+                        Gantry_CircleDemo();
+                }
+        }
+
+
+
+        // lifting_calibration();
+        vTaskDelay(1000);
 
         TickType_t xLastWakeTime = xTaskGetTickCount();
 
         for (;;)
         {
+
                 i++;
                 // 每 1s 切换一次夹爪, 用于观察任务是否正常运行
                 if (i % 1000 == 0)
                 {
+                        // grab();
+
                         if (j)
                         {
                                 // Gripper_Release();
                         }
                         else
                         {
-                                // Gripper_Grip();
+                                // lifting_down();
                         }
 
                         j = !j;

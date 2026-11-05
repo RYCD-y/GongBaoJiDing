@@ -155,6 +155,9 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 void usart_SendCmd(__IO uint8_t *cmd, uint8_t len)
 {
 	HAL_UART_Transmit(&huart1, (uint8_t *) cmd, len, 10);
+
+	/* 驱动器需要处理时间, 命令之间留间隔 */
+	HAL_Delay(EMM_V5_CMD_GAP_MS);
 }
 
 /**

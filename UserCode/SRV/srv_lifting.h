@@ -7,6 +7,7 @@
 
 void lifting_calibration();
 
+void lifting_setSpeed(float speed);
 void lifting_setAngle(float angle);
 
 void lifting_up();

@@ -5,7 +5,6 @@
 
 #include "Motor_Driver.h"
 #include "hal_dwt.h"
-#include "hal_dwt.h"
 
 /*===| 电机数据结构体 |===*/
 Motor_Data_StructTypeDef motor_lifting = {};
