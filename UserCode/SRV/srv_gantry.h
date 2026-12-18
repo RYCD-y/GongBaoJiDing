@@ -46,8 +46,8 @@
 #define GANTRY_HOME_DIR_B 1
 
 /*===| 运动参数(首次测试保守值) ===*/
-#define GANTRY_MOVE_VEL     50   /* RPM */
-#define GANTRY_MOVE_ACC     10   /* 0~255, 越小越缓 */
+#define GANTRY_MOVE_VEL     1500   /* RPM */
+#define GANTRY_MOVE_ACC     500   /* 0~255, 越小越缓 */
 #define GANTRY_MOVE_WAIT    20000 /* 单次移动等待到位超时 ms */
 
 /* 探测两台电机是否在线(读版本). 返回 0 正常, 1 A 无应答, 2 B 无应答 */

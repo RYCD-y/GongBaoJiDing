@@ -114,7 +114,7 @@ int main(void)
   MX_TIM10_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-
+  MX_USB_DEVICE_Init();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */

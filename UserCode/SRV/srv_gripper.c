@@ -9,9 +9,9 @@
 Servo_t servo;
 
 //待整定
-#define GRIP_ANGLE    00.0f         //张开角度
-#define RELEASE_ANGLE 50.0f         //夹住角度
-#define INITIAL_ANGLE GRIP_ANGLE //初始角度
+#define GRIP_ANGLE    50.0f         //夹住角度
+#define RELEASE_ANGLE 00.0f         //张开角度
+#define INITIAL_ANGLE RELEASE_ANGLE //初始角度
 
 void Gripper_Init()
 {

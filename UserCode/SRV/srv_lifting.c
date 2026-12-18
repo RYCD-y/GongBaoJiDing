@@ -14,8 +14,8 @@
 #include "task.h"
 #include "vofa.h"
 
-#define LIFTING_DOWN_ANGLE 0.0f
-#define LIFTING_UP_ANGLE (-3600.0f * 20.0f)
+#define LIFTING_DOWN_ANGLE (-3600.0f * 20.0f)
+#define LIFTING_UP_ANGLE 0.0f
 
 void lifting_calibration()
 {

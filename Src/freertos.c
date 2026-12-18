@@ -30,6 +30,7 @@
 #include "bsp_emm_v5.h"
 #include "bsp_key.h"
 #include "bsp_led.h"
+#include "bsp_usb_cdc.h"
 #include "CAN_Driver.h"
 #include "srv_gripper.h"
 #include "tim.h"
@@ -147,6 +148,8 @@ void MX_FREERTOS_Init(void) {
         VOFA_Ctor(&huart6);
         VOFA_Init();
 
+        UsbCdc_StreamInit();
+
 
         xTaskCreate(App_Task, "APP", 512, NULL, 5, NULL);
         Buzzer_SetSoundEffect(Buzzer_SoundEffect_SystemStart);
@@ -165,7 +168,6 @@ void MX_FREERTOS_Init(void) {
 void StartDefaultTask(void const * argument)
 {
   /* init code for USB_DEVICE */
-  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN StartDefaultTask */
         /* Infinite loop */
         for (;;)
